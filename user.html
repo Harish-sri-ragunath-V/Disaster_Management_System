@@ -1,0 +1,1534 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Management System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div id="loading"
+        style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; display: flex; justify-content: center; align-items: center; z-index: 9999;">
+        Loading...
+    </div>
+    <!-- Sidebar Overlay for Mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Application -->
+    <div class="app-container" id="mainApp">
+        <div class="app-layout">
+            <!-- Sidebar -->
+            <div class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <h2 class="sidebar-title" id="sidebarTitle">DM Rescues</h2>
+                    <button class="sidebar-toggle" type="button" onclick="toggleSidebar()">☰</button>
+                </div>
+
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar"></div>
+                    <div class="user-details">
+                        <h2 id="userName"></h2>
+                        <p id="userAgency" style="font-size: medium;"></p>
+                        <p id="userRole" style="font-size: medium;"></p>
+                    </div>
+                </div>
+
+                <nav>
+                    <ul class="sidebar-nav">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link active" onclick="switchSection('dashboard')">
+                                <span class="nav-icon">📊</span>
+                                <span class="nav-text">Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" onclick="switchSection('incidents')">
+                                <span class="nav-icon">🚨</span>
+                                <span class="nav-text">Incidents</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" onclick="switchSection('resources')">
+                                <span class="nav-icon">📦</span>
+                                <span class="nav-text">Resources</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" onclick="switchSection('communications')">
+                                <span class="nav-icon">📞</span>
+                                <span class="nav-text">Communications</span>
+                            </a>
+                        </li>
+                        <li class="nav-item hidden" id="userMenu">
+                            <a href="#" class="nav-link" onclick="switchSection('admin')">
+                                <span class="nav-icon">⚙️</span>
+                                <span class="nav-text">Admin Panel</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <div class="header">
+                    <div class="header-left">
+                        <button class="mobile-toggle" type="button" onclick="toggleMobileSidebar()">☰</button>
+                        <h1 id="pageTitle">Dashboard</h1>
+                    </div>
+                    <div class="header-right">
+                        <span id="currentDateTime"></span>
+                        <button class="logout-btn" type="button" onclick="logout()">Logout</button>
+                    </div>
+                </div>
+
+                <div class="content-area">
+                    <!-- Dashboard Section -->
+                    <div class="tab-content" id="dashboard">
+                        <div id="dashboardStatsError" style="display:none;color:red;margin-bottom:10px;"></div>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-number" id="totalIncidents">0</div>
+                                <div>Total Incidents</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="activeIncidents">0</div>
+                                <div>Active Incidents</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="totalResources">0</div>
+                                <div>Total Resources</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="availableResources">0</div>
+                                <div>Available Resources</div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3>Recent Activity</h3>
+                            <div id="recentActivity">
+                                <div class="empty-state">
+                                    <h4>Loading...</h4>
+                                    <p>Please wait while we fetch the recent activities</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Incidents Section -->
+                    <div class="tab-content hidden" id="incidents">
+                        <div class="card">
+                            <h3>Report New Incident</h3>
+                            <form id="incidentForm">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label>Incident Type:</label>
+                                        <select id="incidentType" required>
+                                            <option value="">Select Type</option>
+                                            <option value="fire">Fire</option>
+                                            <option value="flood">Flood</option>
+                                            <option value="earthquake">Earthquake</option>
+                                            <option value="storm">Storm</option>
+                                            <option value="accident">Accident</option>
+                                            <option value="medical">Medical Emergency</option>
+                                            <option value="hazmat">Hazmat</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Priority Level:</label>
+                                        <select id="incidentPriority" required>
+                                            <option value="">Select Priority</option>
+                                            <option value="critical">Critical</option>
+                                            <option value="high">High</option>
+                                            <option value="medium">Medium</option>
+                                            <option value="low">Low</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Location:</label>
+                                        <input type="text" id="incidentLocation" required
+                                            placeholder="Enter incident location">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Status:</label>
+                                        <select id="incidentStatus">
+                                            <option value="reported">Reported</option>
+                                            <option value="investigating">Investigating</option>
+                                            <option value="responding">Responding</option>
+                                            <option value="resolved">Resolved</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Description:</label>
+                                        <textarea id="incidentDescription" rows="3"
+                                            placeholder="Detailed incident description"></textarea>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Report Incident</button>
+                            </form>
+                        </div>
+
+                        <div class="card">
+                            <h3>Active Incidents</h3>
+                            <div class="search-filter">
+                                <input type="text" class="search-input" id="incidentSearch"
+                                    placeholder="Search incidents...">
+                                <select id="incidentFilter" class="form-group">
+                                    <option value="">All Priorities</option>
+                                    <option value="critical">Critical</option>
+                                    <option value="high">High</option>
+                                    <option value="medium">Medium</option>
+                                    <option value="low">Low</option>
+                                </select>
+                            </div>
+                            <div id="incidentsList">
+                                <div class="empty-state">
+                                    <h4>Loading...</h4>
+                                    <p>Please wait while we fetch the incidents</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resources Section -->
+                    <div class="tab-content hidden" id="resources">
+                        <div class="card">
+                            <h3>Add New Resource</h3>
+                            <form id="resourceForm">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label>Resource Type:</label>
+                                        <select id="resourceType" required>
+                                            <option value="">Select Type</option>
+                                            <option value="vehicle">Vehicle</option>
+                                            <option value="equipment">Equipment</option>
+                                            <option value="medical">Medical Supplies</option>
+                                            <option value="shelter">Shelter</option>
+                                            <option value="communication">Communication</option>
+                                            <option value="food">Food/Water</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Resource Name:</label>
+                                        <input type="text" id="resourceName" required placeholder="Resource name/ID">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Quantity:</label>
+                                        <input type="number" id="resourceQuantity" required min="1" value="1">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Location:</label>
+                                        <input type="text" id="resourceLocation" required
+                                            placeholder="Current location">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Status:</label>
+                                        <select id="resourceStatus">
+                                            <option value="available">Available</option>
+                                            <option value="deployed">Deployed</option>
+                                            <option value="maintenance">Maintenance</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Notes:</label>
+                                        <textarea id="resourceNotes" rows="2"
+                                            placeholder="Additional information"></textarea>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-success">Add Resource</button>
+                            </form>
+                        </div>
+
+                        <div class="card">
+                            <h3>Resource Inventory</h3>
+                            <div class="search-filter">
+                                <input type="text" class="search-input" id="resourceSearch"
+                                    placeholder="Search resources...">
+                                <select id="resourceFilterType">
+                                    <option value="">All Types</option>
+                                    <option value="vehicle">Vehicle</option>
+                                    <option value="equipment">Equipment</option>
+                                    <option value="medical">Medical</option>
+                                    <option value="shelter">Shelter</option>
+                                    <option value="communication">Communication</option>
+                                    <option value="food">Food/Water</option>
+                                </select>
+                                <select id="resourceFilterStatus">
+                                    <option value="">All Status</option>
+                                    <option value="available">Available</option>
+                                    <option value="deployed">Deployed</option>
+                                    <option value="maintenance">Maintenance</option>
+                                </select>
+                            </div>
+                            <div id="resourcesList">
+                                <div class="empty-state">
+                                    <h4>Loading...</h4>
+                                    <p>Please wait while we fetch the resources</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="updateResourceModal" class="modal">
+                            <div class="modal-content">
+                                <span class="close" onclick="closeUpdateResourceModal()">&times;</span>
+                                <h3>Update Resource</h3>
+                                <form id="updateResourceForm">
+                                    <input type="hidden" id="updateResourceId">
+                                    <div class="form-group">
+                                        <label>Status:</label>
+                                        <select id="updateResourceStatus" required>
+                                            <option value="available">Available</option>
+                                            <option value="deployed">Deployed</option>
+                                            <option value="maintenance">Maintenance</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Location:</label>
+                                        <input type="text" id="updateResourceLocation" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Notes:</label>
+                                        <textarea id="updateResourceNotes" rows="2"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Update Resource</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Communications Section -->
+                    <div class="tab-content hidden" id="communications">
+                        <div class="card">
+                            <h3>Send Alert/Notification</h3>
+                            <form id="communicationForm">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label>Alert Type:</label>
+                                        <select id="alertType" required>
+                                            <option value="">Select Type</option>
+                                            <option value="emergency">Emergency Alert</option>
+                                            <option value="warning">Warning</option>
+                                            <option value="info">Information</option>
+                                            <option value="update">Status Update</option>
+                                            <option value="all-clear">All Clear</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Priority:</label>
+                                        <select id="alertPriority" required>
+                                            <option value="">Select Priority</option>
+                                            <option value="critical">Critical</option>
+                                            <option value="high">High</option>
+                                            <option value="medium">Medium</option>
+                                            <option value="low">Low</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Target Audience:</label>
+                                        <select id="alertAudience" required>
+                                            <option value="">Select Audience</option>
+                                            <option value="all">All Personnel</option>
+                                            <option value="command">Command Staff</option>
+                                            <option value="field">Field Personnel</option>
+                                            <option value="public">General Public</option>
+                                            <option value="specific">Specific Group</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Message:</label>
+                                    <textarea id="alertMessage" rows="4" required
+                                        placeholder="Alert message content"></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label>Location (if applicable):</label>
+                                    <input type="text" id="alertLocation" placeholder="Location of the incident">
+                                </div>
+                                <button type="submit" class="btn btn-warning">Send Alert</button>
+                            </form>
+                        </div>
+
+                        <div class="card">
+                            <h3>Communication Log</h3>
+                            <div class="search-filter">
+                                <input type="text" class="search-input" id="commSearch"
+                                    placeholder="Search communications...">
+                                <select id="commFilter">
+                                    <option value="">All Types</option>
+                                    <option value="emergency">Emergency</option>
+                                    <option value="warning">Warning</option>
+                                    <option value="info">Information</option>
+                                    <option value="update">Update</option>
+                                    <option value="all-clear">All Clear</option>
+                                </select>
+                            </div>
+                            <div id="communicationsList">
+                                <div class="empty-state">
+                                    <h4>Loading...</h4>
+                                    <p>Please wait while we fetch the communications</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin Panel Section -->
+                    <div class="tab-content hidden" id="admin">
+                        <div class="card">
+                            <h3>User Management</h3>
+                            <div class="admin-tools">
+                                <button type="button" class="btn btn-primary" onclick="loadAgencyUsers()">
+                                    <span class="icon">🔄</span> Refresh Users
+                                </button>
+                                <button type="button" class="btn btn-success" onclick="showAddUserForm()">
+                                    <span class="icon">➕</span> Add New User
+                                </button>
+                            </div>
+                            <div id="usersList" class="users-list">
+                                <div class="empty-state">
+                                    <h4>User Management</h4>
+                                    <p>Click "Refresh Users" to see registered users in your agency</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3>System Configuration</h3>
+                            <div class="form-grid">
+                                <button type="button" class="btn btn-warning" onclick="resetSystem()">Reset
+                                    System</button>
+                                <button type="button" class="btn btn-primary" onclick="backupData()">Backup
+                                    Data</button>
+                                <button type="button" class="btn btn-primary" onclick="restoreData()">Restore
+                                    Data</button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3>Activity Logs</h3>
+                            <div id="systemLogs">
+                                <div class="empty-state">
+                                    <h4>Loading...</h4>
+                                    <p>Please wait while we fetch the system logs</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Global Variables
+        let currentUser = null;
+
+        // Data Storage (will be populated from MongoDB)
+        let incidents = [];
+        let resources = [];
+        let personnel = [];
+        let communications = [];
+        let activityLog = [];
+        let users = [];
+        let sidebarCollapsed = false;
+        let isMobile = window.innerWidth <= 1024;
+
+        // Initialize System
+        document.addEventListener('DOMContentLoaded', function () {
+            setupEventListeners();
+            updateCurrentDateTime();
+            setInterval(updateCurrentDateTime, 1000);
+            checkScreenSize();
+
+            // Check authentication and load user data
+            checkAuthentication();
+        });
+
+        // Check if user is authenticated
+        async function checkAuthentication() {
+            try {
+                const response = await fetch('/api/user', {
+                    credentials: 'include'
+                });
+                const result = await response.json();
+
+                if (result.success && result.user) {
+                    currentUser = result.user;
+                    showMainApp();
+                } else {
+                    // Redirect to home page if not authenticated
+                    window.location.href = 'home.html';
+                }
+            } catch (error) {
+                console.error('Authentication check failed:', error);
+                window.location.href = 'home.html';
+            }
+        }
+
+        // Event Listeners Setup
+        function setupEventListeners() {
+            // Sidebar overlay
+            document.getElementById('sidebarOverlay').addEventListener('click', closeMobileSidebar);
+
+            // Window resize
+            window.addEventListener('resize', checkScreenSize);
+        }
+
+        function checkScreenSize() {
+            const wasMobile = isMobile;
+            isMobile = window.innerWidth <= 1024;
+
+            // If switching from mobile to desktop, ensure sidebar is visible
+            if (wasMobile && !isMobile) {
+                document.getElementById('sidebar').classList.remove('mobile-open');
+                document.getElementById('sidebarOverlay').classList.remove('active');
+            }
+        }
+
+        // Authentication Functions
+        async function logout() {
+            try {
+                checkAuthentication().then(() => {
+                    showMainApp();
+                });
+                window.location.href = 'home.html';
+            } catch (error) {
+                console.error('Logout failed:', error);
+                window.location.href = 'home.html';
+            }
+        }
+
+        function showMainApp() {
+            document.getElementById('mainApp').style.display = 'block';
+            updateUserInterface();
+            setupMainAppEventListeners();
+            loadAllData();
+        }
+
+        function updateUserInterface() {
+            if (!currentUser) return;
+
+            document.getElementById('userName').textContent = "Welcome " + currentUser.name || currentUser.username;
+            document.getElementById('userAvatar').textContent = (currentUser.name || currentUser.username).charAt(0).toUpperCase();
+            document.getElementById('userRole').textContent = currentUser.role === 'admin' ? 'Role : Administrator' : 'Role : Emergency Responder';
+            document.getElementById('userAgency').textContent = currentUser.agencyName ? `Agency : ${currentUser.agencyName}` : '';
+
+            // Show/hide admin menu
+            const userMenu = document.getElementById('userMenu');
+            if (currentUser.role === 'admin') {
+                userMenu.style.display = 'block';
+            } else {
+                userMenu.style.display = 'none';
+            }
+        }
+
+        // Load all data from MongoDB
+        async function loadAllData() {
+            try {
+                // Load dashboard stats
+                await loadDashboardStats();
+
+                // Load all sections data
+                await loadIncidents();
+                await loadResources();
+                await loadPersonnel();
+                await loadCommunications();
+                await loadActivityLogs();
+
+                updateAlertStatus();
+            } catch (error) {
+                console.error('Error loading data:', error);
+                showErrorMessage('Failed to load data from server');
+            }
+        }
+
+        // API Functions
+        async function loadDashboardStats() {
+            try {
+                const response = await fetch('/api/dashboard-stats', {
+                    credentials: 'include'
+                });
+                if (!response.ok) {
+                    throw new Error('Network/server error: ' + response.status);
+                }
+                const result = await response.json();
+                if (result.success) {
+                    const stats = result.stats;
+                    document.getElementById('totalIncidents').textContent = stats.totalIncidents;
+                    document.getElementById('activeIncidents').textContent = stats.activeIncidents;
+                    document.getElementById('totalResources').textContent = stats.totalResources;
+                    document.getElementById('availableResources').textContent = stats.availableResources;
+                } else {
+                    console.error('Dashboard stats API error:', result.message || result.error);
+                }
+            } catch (error) {
+                console.error('Error loading dashboard stats:', error);
+                const statsError = document.getElementById('dashboardStatsError');
+                if (statsError) {
+                    statsError.textContent = 'Failed to load dashboard stats. Please try again later.';
+                    statsError.style.display = 'block';
+                }
+            }
+        }
+
+        async function loadIncidents() {
+            try {
+                const response = await fetch('/api/incidents');
+                const result = await response.json();
+
+                if (result.success) {
+                    incidents = result.incidents;
+                    renderIncidents();
+                }
+            } catch (error) {
+                console.error('Error loading incidents:', error);
+            }
+        }
+
+        async function loadResources() {
+            try {
+                const response = await fetch('/api/resources');
+                const result = await response.json();
+
+                if (result.success) {
+                    resources = result.resources;
+                    renderResources();
+                }
+            } catch (error) {
+                console.error('Error loading resources:', error);
+            }
+        }
+
+        async function loadPersonnel() {
+            try {
+                const response = await fetch('/api/personnel');
+                const result = await response.json();
+
+                if (result.success) {
+                    personnel = result.personnel;
+                    renderPersonnel();
+                }
+            } catch (error) {
+                console.error('Error loading personnel:', error);
+            }
+        }
+
+        async function loadCommunications() {
+            try {
+                const response = await fetch('/api/communications');
+                const result = await response.json();
+
+                if (result.success) {
+                    communications = result.communications;
+                    renderCommunications();
+                }
+            } catch (error) {
+                console.error('Error loading communications:', error);
+            }
+        }
+
+        async function loadActivityLogs() {
+            try {
+                const response = await fetch('/api/activity-logs');
+                const result = await response.json();
+
+                if (result.success) {
+                    activityLog = result.logs;
+                    updateRecentActivity();
+                    if (document.getElementById('user').classList.contains('active') ||
+                        !document.getElementById('user').classList.contains('hidden')) {
+                        renderSystemLogs();
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading activity logs:', error);
+            }
+        }
+
+        // Sidebar Functions
+        function toggleSidebar() {
+            if (isMobile) {
+                toggleMobileSidebar();
+            } else {
+                const sidebar = document.getElementById('sidebar');
+                sidebarCollapsed = !sidebarCollapsed;
+
+                if (sidebarCollapsed) {
+                    sidebar.classList.add('collapsed');
+                } else {
+                    sidebar.classList.remove('collapsed');
+                }
+            }
+        }
+
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+
+            if (sidebar.classList.contains('mobile-open')) {
+                closeMobileSidebar();
+            } else {
+                sidebar.classList.add('mobile-open');
+                overlay.classList.add('active');
+            }
+        }
+
+        function closeMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+
+            sidebar.classList.remove('mobile-open');
+            overlay.classList.remove('active');
+        }
+
+        // Navigation Functions
+        function switchSection(section) {
+            // Close mobile sidebar when switching sections
+            if (isMobile) {
+                closeMobileSidebar();
+            }
+
+            // Hide all sections
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            // Remove active class from all nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(section).classList.remove('hidden');
+
+            // Add active class to selected nav link
+            event.target.closest('.nav-link').classList.add('active');
+
+            // Update page title
+            const titles = {
+                'dashboard': 'Dashboard',
+                'incidents': 'Incident Management',
+                'communications': 'Communications Center',
+                'user': 'user Panel'
+            };
+
+            document.getElementById('pageTitle').textContent = titles[section] || 'Dashboard';
+
+            // Load section-specific data if needed
+            if (section === 'admin' && currentUser.role === 'admin') {
+                loadAgencyUsers();
+                renderSystemLogs();
+            }
+        }
+
+        // Time and Date Updates
+        function updateCurrentDateTime() {
+            const now = new Date();
+            const dateTimeStr = now.toLocaleString('en-US', {
+                weekday: 'short',
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+
+            const element = document.getElementById('currentDateTime');
+            if (element) {
+                element.textContent = dateTimeStr;
+            }
+        }
+
+        // Main App Event Listeners
+        function setupMainAppEventListeners() {
+            // Form submissions
+            const incidentForm = document.getElementById('incidentForm');
+            const resourceForm = document.getElementById('resourceForm');
+            const personnelForm = document.getElementById('personnelForm');
+            const communicationForm = document.getElementById('communicationForm');
+
+            if (incidentForm) incidentForm.addEventListener('submit', handleIncidentSubmit);
+            if (resourceForm) resourceForm.addEventListener('submit', handleResourceSubmit);
+            if (personnelForm) personnelForm.addEventListener('submit', handlePersonnelSubmit);
+            if (communicationForm) communicationForm.addEventListener('submit', handleCommunicationSubmit);
+
+            // Search and filter events
+            const searchInputs = [
+                'incidentSearch', 'resourceSearch', 'personnelSearch', 'commSearch'
+            ];
+
+            const filterSelects = [
+                'incidentFilter', 'resourceFilterType', 'resourceFilterStatus',
+                'personnelFilterRole', 'personnelFilterStatus', 'commFilter'
+            ];
+
+            searchInputs.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('input', () => renderCurrentSectionData());
+                }
+            });
+
+            filterSelects.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('change', () => renderCurrentSectionData());
+                }
+            });
+        }
+
+        // Data Management Functions
+        async function handleIncidentSubmit(e) {
+            e.preventDefault();
+
+            const incidentData = {
+                type: document.getElementById('incidentType').value,
+                priority: document.getElementById('incidentPriority').value,
+                location: document.getElementById('incidentLocation').value,
+                reporter: currentUser.username,
+                contact: currentUser.contact || 'N/A',
+                description: document.getElementById('incidentDescription').value,
+                status: document.getElementById('incidentStatus').value
+            };
+
+            try {
+                const response = await fetch('/api/incidents', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(incidentData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    document.getElementById('incidentForm').reset();
+                    await loadIncidents();
+                    await loadDashboardStats();
+                    await loadActivityLogs();
+                    updateAlertStatus();
+                    showSuccessMessage('Incident reported successfully!');
+                } else {
+                    showErrorMessage(result.message || 'Failed to report incident');
+                }
+            } catch (error) {
+                console.error('Error reporting incident:', error);
+                showErrorMessage('Failed to report incident');
+            }
+        }
+
+        async function handleResourceSubmit(e) {
+            e.preventDefault();
+
+            const resourceData = {
+                type: document.getElementById('resourceType').value,
+                name: document.getElementById('resourceName').value,
+                quantity: parseInt(document.getElementById('resourceQuantity').value),
+                location: document.getElementById('resourceLocation').value,
+                status: document.getElementById('resourceStatus').value,
+                contact: currentUser.contact || 'N/A',
+                notes: document.getElementById('resourceNotes').value
+            };
+
+            try {
+                const response = await fetch('/api/resources', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(resourceData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    document.getElementById('resourceForm').reset();
+                    await loadResources();
+                    await loadDashboardStats();
+                    await loadActivityLogs();
+                    showSuccessMessage('Resource added successfully!');
+                } else {
+                    showErrorMessage(result.message || 'Failed to add resource');
+                }
+            } catch (error) {
+                console.error('Error adding resource:', error);
+                showErrorMessage('Failed to add resource');
+            }
+        }
+
+        async function handlePersonnelSubmit(e) {
+            e.preventDefault();
+
+            const personnelData = {
+                name: document.getElementById('personnelName').value,
+                role: document.getElementById('personnelRole').value,
+                contact: document.getElementById('personnelContact').value,
+                email: document.getElementById('personnelEmail').value,
+                department: document.getElementById('personnelDepartment').value,
+                status: document.getElementById('personnelStatus').value,
+                skills: document.getElementById('personnelSkills').value
+            };
+
+            try {
+                const response = await fetch('/api/personnel', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(personnelData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    document.getElementById('personnelForm').reset();
+                    await loadPersonnel();
+                    await loadDashboardStats();
+                    await loadActivityLogs();
+                    showSuccessMessage('Personnel added successfully!');
+                } else {
+                    showErrorMessage(result.message || 'Failed to add personnel');
+                }
+            } catch (error) {
+                console.error('Error adding personnel:', error);
+                showErrorMessage('Failed to add personnel');
+            }
+        }
+
+        async function handleCommunicationSubmit(e) {
+            e.preventDefault();
+
+            const commData = {
+                type: document.getElementById('alertType').value,
+                priority: document.getElementById('alertPriority').value,
+                audience: document.getElementById('alertAudience').value,
+                sender: currentUser.username + ' - ' + currentUser.agencyName,
+                message: document.getElementById('alertMessage').value,
+                location: document.getElementById('alertLocation').value || 'N/A'
+            };
+
+            try {
+                const response = await fetch('/api/communications', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(commData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    document.getElementById('communicationForm').reset();
+                    await loadCommunications();
+                    await loadActivityLogs();
+                    showSuccessMessage('Alert sent successfully!');
+                } else {
+                    showErrorMessage(result.message || 'Failed to send alert');
+                }
+            } catch (error) {
+                console.error('Error sending alert:', error);
+                showErrorMessage('Failed to send alert');
+            }
+        }
+
+        // Dashboard Updates
+        function updateRecentActivity() {
+            const activityDiv = document.getElementById('recentActivity');
+            if (activityLog.length === 0) {
+                activityDiv.innerHTML = `
+                    <div class="empty-state">
+                        <h4>No Recent Activity</h4>
+                        <p>System activity will appear here</p>
+                    </div>
+                `;
+                return;
+            }
+
+            activityDiv.innerHTML = activityLog.slice(0, 10).map(log =>
+                `<div class="alert-item alert-low">
+                    <div class="flex-between">
+                        <div style="flex: 1;">
+                            <strong>${new Date(log.timestamp).toLocaleString()}</strong> - ${log.user}<br>
+                            ${log.activity}
+                        </div>
+                    </div>
+                </div>`
+            ).join('');
+        }
+
+        function updateAlertStatus() {
+            const criticalIncidents = incidents.filter(i => i.priority === 'critical' && i.status !== 'resolved').length;
+            const highIncidents = incidents.filter(i => i.priority === 'high' && i.status !== 'resolved').length;
+
+            const responseStatus = document.getElementById('responseStatus');
+            if (criticalIncidents > 0) {
+                responseStatus.className = 'status-card status-red';
+                responseStatus.textContent = 'Response Level: CRITICAL';
+            } else if (highIncidents > 0) {
+                responseStatus.className = 'status-card status-yellow';
+                responseStatus.textContent = 'Response Level: HIGH';
+            } else {
+                responseStatus.className = 'status-card status-green';
+                responseStatus.textContent = 'Response Level: Normal';
+            }
+        }
+
+        // Render Functions
+        function renderCurrentSectionData() {
+            const activeSection = document.querySelector('.tab-content:not(.hidden)');
+            if (!activeSection) return;
+
+            const sectionId = activeSection.id;
+
+            switch (sectionId) {
+                case 'incidents':
+                    renderIncidents();
+                    break;
+                case 'resources':
+                    renderResources();
+                    break;
+                case 'communications':
+                    renderCommunications();
+                    break;
+                case 'admin':
+                    renderSystemLogs();
+                    break;
+                default:
+                    console.warn('Unknown section:', sectionId);
+            }
+        }
+        function renderIncidents() {
+            const searchTerm = document.getElementById('incidentSearch')?.value?.toLowerCase() || '';
+            const filterPriority = document.getElementById('incidentFilter')?.value || '';
+            const incidentList = document.getElementById('incidentsList');
+            if (!incidentList) return;
+
+            const filteredIncidents = incidents.filter(incident => {
+                return (incident.type?.toLowerCase().includes(searchTerm) ||
+                    incident.location?.toLowerCase().includes(searchTerm)) &&
+                    (filterPriority === '' || incident.priority === filterPriority);
+            });
+
+            if (filteredIncidents.length === 0) {
+                incidentList.innerHTML = `
+            <div class="empty-state">
+                <h4>No Incidents Found</h4>
+                <p>Try adjusting your search or filter criteria</p>
+            </div>
+        `;
+                return;
+            }
+
+            incidentList.innerHTML = filteredIncidents.map(incident => `
+        <div class="alert-item alert-${incident.priority?.toLowerCase()}">
+            <div class="flex-between">
+                <div style="flex: 1;">
+                    <strong>Type : </strong>${incident.type}<br>
+                    <strong>Location : </strong>${incident.location}<br>
+                    <strong>Priority : </strong>${incident.priority}<br>
+                    <strong>Status : </strong>${incident.status}<br>
+                </div>
+            </div>
+        </div>
+    `).join('');
+        }
+        function renderResources() {
+            const searchTerm = document.getElementById('resourceSearch').value.toLowerCase();
+            const filterType = document.getElementById('resourceFilterType').value;
+            const filterStatus = document.getElementById('resourceFilterStatus').value;
+
+            const filteredResources = resources.filter(resource => {
+                return (resource.type.toLowerCase().includes(searchTerm) ||
+                    resource.name.toLowerCase().includes(searchTerm)) &&
+                    (filterType === '' || resource.type === filterType) &&
+                    (filterStatus === '' || resource.status === filterStatus);
+            });
+
+            const resourceList = document.getElementById('resourcesList');
+            if (filteredResources.length === 0) {
+                resourceList.innerHTML = `
+                    <div class="empty-state">
+                        <h4>No Resources Found</h4>
+                        <p>Try adjusting your search or filter criteria</p>
+                    </div>
+                `;
+                return;
+            }
+
+            resourceList.innerHTML = filteredResources.map(resource => `
+                <div class="alert-item
+                    alert-${resource.status.toLowerCase()}">
+                    <div class="flex-between">
+                        <div style="flex: 1;">
+                            <strong>Type : </strong>${resource.name}<br>
+                            <strong>Status : </strong>${resource.status}<br>
+                            <strong>Contact : </strong>${resource.contact || 'N/A'}<br>
+                            <strong>Location : </strong>${resource.location || 'N/A'}<br>
+                            <strong>Quantity : </strong>${resource.quantity}<br>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            // Update dashboard stats
+            loadDashboardStats();
+        }
+        async function showUpdateResourceModal(id) {
+            try {
+                const response = await fetch(`/api/resources/${id}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    const resource = result.resource;
+
+                    // Populate the form
+                    document.getElementById('updateResourceId').value = resource._id;
+                    document.getElementById('updateResourceStatus').value = resource.status;
+                    document.getElementById('updateResourceLocation').value = resource.location;
+                    document.getElementById('updateResourceNotes').value = resource.notes || '';
+
+                    // Show the modal
+                    document.getElementById('updateResourceModal').style.display = 'block';
+                } else {
+                    showErrorMessage(result.message || 'Failed to fetch resource details');
+                }
+            } catch (error) {
+                console.error('Error fetching resource details:', error);
+                showErrorMessage('Failed to fetch resource details');
+            }
+        }
+        function closeUpdateResourceModal() {
+            document.getElementById('updateResourceModal').style.display = 'none';
+        }
+        function renderPersonnel() {
+            const searchTerm = document.getElementById('personnelSearch').value.toLowerCase();
+            const filterRole = document.getElementById('personnelFilterRole').value;
+            const filterStatus = document.getElementById('personnelFilterStatus').value;
+
+            const filteredPersonnel = personnel.filter(person => {
+                return (person.name.toLowerCase().includes(searchTerm) ||
+                    person.role.toLowerCase().includes(searchTerm)) &&
+                    (filterRole === '' || person.role === filterRole) &&
+                    (filterStatus === '' || person.status === filterStatus);
+            });
+
+            const personnelList = document.getElementById('personnelList');
+            if (filteredPersonnel.length === 0) {
+                personnelList.innerHTML = `
+                    <div class="empty-state">
+                        <h4>No Personnel Found</h4>
+                        <p>Try adjusting your search or filter criteria</p>
+                    </div>
+                `;
+                return;
+            }
+
+            personnelList.innerHTML = filteredPersonnel.map(person => `
+                <div class="alert-item
+                    alert-${person.status.toLowerCase()}">
+                    <div class="flex-between">
+                        <div style="flex: 1;">
+                            <strong>${person.name}</strong><br>
+                            <span class="text-muted">Role : ${person.role}</span><br>
+                            <span class="text-muted">Contact : ${person.contact}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            // Update dashboard stats
+            loadDashboardStats();
+            updateAlertStatus();
+        }
+        function renderCommunications() {
+            const searchTerm = document.getElementById('commSearch').value.toLowerCase();
+            const filterType = document.getElementById('commFilter').value;
+
+            const filteredComms = communications.filter(comm => {
+                return (comm.type.toLowerCase().includes(searchTerm) ||
+                    comm.message.toLowerCase().includes(searchTerm)) &&
+                    (filterType === '' || comm.type === filterType);
+            });
+
+            const commList = document.getElementById('communicationsList');
+            if (filteredComms.length === 0) {
+                commList.innerHTML = `
+                    <div class="empty-state">
+                        <h4>No Communications Found</h4>
+                        <p>Try adjusting your search or filter criteria</p>
+                    </div>
+                `;
+                return;
+            }
+
+            commList.innerHTML = filteredComms.map(comm => `
+                <div class="alert-item
+                    alert-${comm.priority.toLowerCase()}">
+                    <div class="flex-between">
+                        <div style="flex: 1;">
+                            <strong>${comm.type}</strong> - ${comm.priority}<br>
+                            <strong>Sender : </strong>${comm.sender}<br>
+                            <strong>Message : </strong>${comm.message}<br>
+                            <strong>Location : </strong>${comm.location}<br>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            // Update activity logs
+            loadActivityLogs();
+            updateAlertStatus();
+        }
+        function renderSystemLogs() {
+            const logList = document.getElementById('systemLogs');
+            if (activityLog.length === 0) {
+                logList.innerHTML = `
+                    <div class="empty-state">
+                        <h4>No System Logs</h4>
+                        <p>System activity will appear here</p>
+                    </div>
+                `;
+                return;
+            }
+
+            logList.innerHTML = activityLog.map(log => `
+                <div class="alert-item alert-low">
+                    <div class="flex-between">
+                        <div style="flex: 1;">
+                            <strong>${new Date(log.timestamp).toLocaleString()}</strong> - ${log.user}<br>
+                            ${log.activity}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            // Update recent activity
+            updateRecentActivity();
+        }
+        // View Details Functions
+        function viewIncidentDetails(id) {
+            const incident = incidents.find(i => i._id === id);
+            if (!incident) {
+                showErrorMessage('Incident not found');
+                return;
+            }
+
+            // Populate incident details modal
+            document.getElementById('incidentDetailsType').textContent = incident.type;
+            document.getElementById('incidentDetailsPriority').textContent = incident.priority;
+            document.getElementById('incidentDetailsLocation').textContent = incident.location;
+            document.getElementById('incidentDetailsReporter').textContent = incident.reporter;
+            document.getElementById('incidentDetailsContact').textContent = incident.contact;
+            document.getElementById('incidentDetailsDescription').textContent = incident.description;
+            document.getElementById('incidentDetailsStatus').textContent = incident.status;
+            document.getElementById('incidentDetailsTimestamp').textContent = new Date(incident.timestamp).toLocaleString();
+
+            // Show modal
+            $('#incidentDetailsModal').modal('show');
+        }
+        async function viewResourceDetails(id) {
+            try {
+                const response = await fetch(`/api/resources/${id}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    const resource = result.resource;
+
+                    // Populate the update form
+                    document.getElementById('updateResourceId').value = resource._id;
+                    document.getElementById('updateResourceStatus').value = resource.status;
+                    document.getElementById('updateResourceLocation').value = resource.location;
+                    document.getElementById('updateResourceNotes').value = resource.notes || '';
+
+                    // Show the modal
+                    document.getElementById('updateResourceModal').style.display = 'block';
+                } else {
+                    showErrorMessage(result.message || 'Failed to fetch resource details');
+                }
+            } catch (error) {
+                console.error('Error fetching resource details:', error);
+                showErrorMessage('Failed to fetch resource details');
+            }
+        }
+
+        // Handle update form submission
+        document.getElementById('updateResourceForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const resourceId = document.getElementById('updateResourceId').value;
+            const updateData = {
+                status: document.getElementById('updateResourceStatus').value,
+                location: document.getElementById('updateResourceLocation').value,
+                notes: document.getElementById('updateResourceNotes').value
+            };
+
+            try {
+                const response = await fetch(`/api/resources/${resourceId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(updateData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showSuccessMessage('Resource updated successfully!');
+                    closeUpdateResourceModal();
+                    await loadResources(); // Refresh the resources list
+                    await loadDashboardStats(); // Update dashboard stats
+                } else {
+                    showErrorMessage(result.message || 'Failed to update resource');
+                }
+            } catch (error) {
+                console.error('Error updating resource:', error);
+                showErrorMessage('Failed to update resource');
+            }
+        });
+
+        // Close modal when clicking outside of it
+        window.onclick = function (event) {
+            const modal = document.getElementById('updateResourceModal');
+            if (event.target === modal) {
+                closeUpdateResourceModal();
+            }
+        };
+        // Add this to your existing JavaScript in admin.html
+        document.getElementById('updateResourceForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const resourceId = document.getElementById('updateResourceId').value;
+            const updateData = {
+                status: document.getElementById('updateResourceStatus').value,
+                location: document.getElementById('updateResourceLocation').value,
+                notes: document.getElementById('updateResourceNotes').value
+            };
+
+            try {
+                const response = await fetch(`/api/resources/${resourceId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(updateData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showSuccessMessage('Resource updated successfully!');
+                    closeUpdateResourceModal();
+                    await loadResources(); // Refresh the resources list
+                    await loadDashboardStats(); // Update dashboard stats
+                } else {
+                    showErrorMessage(result.message || 'Failed to update resource');
+                }
+            } catch (error) {
+                console.error('Error updating resource:', error);
+                showErrorMessage('Failed to update resource');
+            }
+        });
+
+        function viewPersonnelDetails(id) {
+            const person = personnel.find(p => p._id === id);
+            if (!person) {
+                showErrorMessage('Personnel not found');
+                return;
+            }
+
+            // Populate personnel details modal
+            document.getElementById('personnelDetailsName').textContent = person.name;
+            document.getElementById('personnelDetailsRole').textContent = person.role;
+            document.getElementById('personnelDetailsContact').textContent = person.contact;
+            document.getElementById('personnelDetailsEmail').textContent = person.email;
+            document.getElementById('personnelDetailsDepartment').textContent = person.department;
+            document.getElementById('personnelDetailsStatus').textContent = person.status;
+            document.getElementById('personnelDetailsSkills').textContent = person.skills.join(', ');
+
+            // Show modal
+            $('#personnelDetailsModal').modal('show');
+        }
+        function viewCommunicationDetails(id) {
+            const comm = communications.find(c => c._id === id);
+            if (!comm) {
+                showErrorMessage('Communication not found');
+                return;
+            }
+
+            // Populate communication details modal
+            document.getElementById('commDetailsType').textContent = comm.type;
+            document.getElementById('commDetailsPriority').textContent = comm.priority;
+            document.getElementById('commDetailsAudience').textContent = comm.audience;
+            document.getElementById('commDetailsSender').textContent = comm.sender;
+            document.getElementById('commDetailsMessage').textContent = comm.message;
+
+            // Show modal
+            $('#communicationDetailsModal').modal('show');
+        }
+        // Utility Functions
+        function showSuccessMessage(message) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.className = 'alert alert-success';
+            alertBox.textContent = message;
+            alertBox.style.display = 'block';
+            setTimeout(() => {
+                alertBox.style.display = 'none';
+            }, 3000);
+        }
+        function showErrorMessage(message) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.className = 'alert alert-danger';
+            alertBox.textContent = message;
+            alertBox.style.display = 'block';
+            setTimeout(() => {
+                alertBox.style.display = 'none';
+            }, 3000);
+        }
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set up event listeners
+            setupMainAppEventListeners();
+
+            // Load initial data
+            loadDashboardStats();
+            loadIncidents();
+            loadResources();
+            loadPersonnel();
+            loadCommunications();
+            loadActivityLogs();
+
+            // Update date/time every second
+            setInterval(updateCurrentDateTime, 1000);
+        });
+        document.addEventListener('DOMContentLoaded', function () {
+            // Hide loading when done
+            document.getElementById('loading').style.display = 'none';
+            setupEventListeners();
+            updateCurrentDateTime();
+            setInterval(updateCurrentDateTime, 1000);
+            checkScreenSize();
+
+            // Check authentication and load user data
+            checkAuthentication();
+        });
+        async function generateReport(type) {
+            let url = '';
+            let title = '';
+            switch (type) {
+                case 'incidents':
+                    url = '/api/incidents';
+                    title = 'Incidents Report';
+                    break;
+                case 'resources':
+                    url = '/api/resources';
+                    title = 'Resources Report';
+                    break;
+                case 'personnel':
+                    url = '/api/personnel';
+                    title = 'Personnel Report';
+                    break;
+                case 'communications':
+                    url = '/api/communications';
+                    title = 'Communications Report';
+                    break;
+                case 'summary':
+                    url = '/api/dashboard-stats';
+                    title = 'Summary Report';
+                    break;
+                default:
+                    document.getElementById('reportOutput').innerHTML = '<div class="empty-state"><h4>Unknown Report Type</h4></div>';
+                    return;
+            }
+            document.getElementById('reportOutput').innerHTML = '<div class="empty-state"><h4>Loading...</h4><p>Please wait while we generate the report</p></div>';
+            try {
+                const response = await fetch(url, { credentials: 'include' });
+                const data = await response.json();
+                if (!data.success) {
+                    document.getElementById('reportOutput').innerHTML = `<div class="empty-state"><h4>Error</h4><p>${data.message || 'Failed to fetch report.'}</p></div>`;
+                    return;
+                }
+                let html = `<h3>${title}</h3>`;
+                if (type === 'summary') {
+                    html += '<ul>';
+                    for (const [key, value] of Object.entries(data.stats)) {
+                        html += `<li><strong>${key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}:</strong> ${value}</li>`;
+                    }
+                    html += '</ul>';
+                } else {
+                    const items = data[type] || data.incidents || data.resources || data.personnel || data.communications || [];
+                    if (items.length === 0) {
+                        html += '<div class="empty-state"><h4>No Data Found</h4></div>';
+                    } else {
+                        html += '<table class="report-table"><thead><tr>';
+                        // Table headers
+                        for (const key of Object.keys(items[0])) {
+                            html += `<th>${key}</th>`;
+                        }
+                        html += '</tr></thead><tbody>';
+                        // Table rows
+                        for (const item of items) {
+                            html += '<tr>';
+                            for (const key of Object.keys(item)) {
+                                html += `<td>${item[key]}</td>`;
+                            }
+                            html += '</tr>';
+                        }
+                        html += '</tbody></table>';
+                    }
+                }
+                document.getElementById('reportOutput').innerHTML = html;
+            } catch (err) {
+                document.getElementById('reportOutput').innerHTML = `<div class="empty-state"><h4>Error</h4><p>${err.message}</p></div>`;
+            }
+        }
+        // Export Data Functions
+        function exportData(format) {
+            const reportDiv = document.getElementById('reportOutput');
+            const table = reportDiv.querySelector('table.report-table');
+            if (!table) {
+                alert('No report data to export. Please generate a report first.');
+                return;
+            }
+            // Extract table data
+            const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.textContent);
+            const rows = Array.from(table.querySelectorAll('tbody tr')).map(tr =>
+                Array.from(tr.querySelectorAll('td')).map(td => td.textContent)
+            );
+            if (format === 'csv') {
+                let csv = headers.join(',') + '\n';
+                rows.forEach(row => {
+                    csv += row.map(cell => '"' + cell.replace(/"/g, '""') + '"').join(',') + '\n';
+                });
+                downloadFile(csv, 'report.csv', 'text/csv');
+            } else if (format === 'json') {
+                const jsonArr = rows.map(row => {
+                    const obj = {};
+                    headers.forEach((header, i) => {
+                        obj[header] = row[i];
+                    });
+                    return obj;
+                });
+                downloadFile(JSON.stringify(jsonArr, null, 2), 'report.json', 'application/json');
+            }
+        }
+
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 100);
+        }
+        async function clearAllData() {
+            if (!confirm('Are you sure you want to clear ALL data? This action cannot be undone.')) return;
+            try {
+                document.getElementById('reportOutput').innerHTML = `<h4>No Report Generated</h4>
+                                <p>Select a report type above to generate reports</p>`;
+            } catch (err) {
+                showErrorMessage('Failed to clear all data.');
+                console.error('Clear all data error:', err);
+            }
+        }
+    </script>
+</body>
+
+</html>
