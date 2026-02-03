@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const path = require('path');
 const session = require('express-session');
+require('dotenv').config();
 
 const app = express();
 app.use(express.json());
@@ -9,23 +10,25 @@ app.use(express.static(__dirname));
 
 // Configure session middleware
 app.use(session({
-  secret: 'disaster-management-secret',
+  secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: true,
   cookie: {
-    secure: false, // Set to true if using HTTPS
+    secure: false, // true only if HTTPS
     httpOnly: true,
     sameSite: 'lax',
-    maxAge: 1 * 30 * 60 * 1000 // 30 mins
+    maxAge: 30 * 60 * 1000
   }
 }));
+
 app.use((req, res, next) => {
   res.header('Access-Control-Allow-Origin', 'http://localhost:5000'); // Your client origin
   res.header('Access-Control-Allow-Credentials', true);
   res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept');
   next();
 });
-mongoose.connect('mongodb+srv://harish:hari123asdf@cluster0.szhbmmb.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0')
+
+mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("MongoDB connected"))
   .catch(err => console.error("MongoDB connection error:", err));
 
@@ -747,7 +750,8 @@ async function createLinkedRecords(userData, personnelData, agencyCode) {
     throw error;
   }
 }
-const PORT = 5000;
+
+const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`🚀 Server running at http://localhost:${PORT}`);
 });
